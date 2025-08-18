@@ -21,6 +21,7 @@ interface TopNavigationProps {
   currentView: 'grid' | 'hierarchical' | 'tool-news' | 'ml-recommendations' | 'knowledge-graph';
   onViewChange: (view: 'grid' | 'hierarchical' | 'tool-news' | 'ml-recommendations' | 'knowledge-graph') => void;
   onAddNew: () => void;
+  onAddFromUrl?: () => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
   totalItems: number;
@@ -31,6 +32,7 @@ export function TopNavigation({
   currentView,
   onViewChange,
   onAddNew,
+  onAddFromUrl,
   searchQuery,
   onSearchChange,
   totalItems,
@@ -184,6 +186,18 @@ export function TopNavigation({
             >
               Fix Categories
             </Button>
+
+            {/* Add from URL Button - Auto-Enrichment */}
+            {onAddFromUrl && (
+              <Button
+                onClick={onAddFromUrl}
+                variant="outline"
+                className="border-purple-300 text-purple-700 hover:bg-purple-50 hover:border-purple-400 px-3 py-2 h-9 text-sm font-bold rounded-lg transition-all duration-200 shadow-sm hover:shadow-md"
+              >
+                <SparklesIcon className="w-4 h-4 mr-1" />
+                Add from URL
+              </Button>
+            )}
 
             {/* Add Button */}
             <Button

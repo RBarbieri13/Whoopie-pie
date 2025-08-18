@@ -27,6 +27,7 @@ import { MLRecommendations } from "@/components/ml-recommendations";
 import { ToolNews } from "@/components/tool-news";
 import { KnowledgeMapViewer } from "@/components/knowledge-map-viewer";
 import { KnowledgeGraphView } from "@/components/knowledge-graph-view";
+import { UrlIngestionModal } from "@/components/url-ingestion-modal";
 
 import { useWebSocket, type WebSocketMessage } from "@/hooks/use-websocket";
 import type { KnowledgeItem } from "@shared/schema";
@@ -49,6 +50,7 @@ export default function KnowledgeBase() {
   const [selectedStatus, setSelectedStatus] = useState("");
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isUrlIngestionModalOpen, setIsUrlIngestionModalOpen] = useState(false);
   const [searchTimeout, setSearchTimeout] = useState<NodeJS.Timeout | null>(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [selectedItems, setSelectedItems] = useState<number[]>([]);
@@ -439,6 +441,7 @@ export default function KnowledgeBase() {
         currentView={currentView}
         onViewChange={setCurrentView}
         onAddNew={() => setIsAddModalOpen(true)}
+        onAddFromUrl={() => setIsUrlIngestionModalOpen(true)}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         totalItems={stats?.total || 0}
@@ -580,6 +583,12 @@ export default function KnowledgeBase() {
           isLoading={addKnowledgeItemMutation.isPending}
         />
       )}
+
+      {/* URL Ingestion Modal for AI Auto-Enrichment */}
+      <UrlIngestionModal
+        isOpen={isUrlIngestionModalOpen}
+        onClose={() => setIsUrlIngestionModalOpen(false)}
+      />
 
       {/* Relationship Popup */}
       <RelationshipPopup

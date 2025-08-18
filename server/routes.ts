@@ -11,6 +11,7 @@ import { richKnowledgeGraphService } from "./services/richKnowledgeGraphService"
 import { addKnowledgeItemV2RequestSchema, knowledgeItemsV2 } from "@shared/schema";
 import { db } from "./db";
 import { sql } from "drizzle-orm";
+import { createIngestionJob, getJob, streamJobEvents } from "./services/ingestionService";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Knowledge Base API Routes
@@ -719,6 +720,91 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error fetching rich statistics:", error);
       res.status(500).json({ error: "Failed to fetch statistics" });
     }
+  });
+
+  // URL Ingestion endpoints for auto-enrichment
+  app.post('/api/ingest', async (req, res) => {
+    try {
+      const { url } = req.body;
+      if (!url) {
+        return res.status(400).json({ error: 'URL is required' });
+      }
+
+      const jobId = await createIngestionJob(url);
+      res.json({ jobId, status: 'queued' });
+    } catch (error) {
+      console.error('Error creating ingestion job:', error);
+      res.status(500).json({ error: 'Failed to create ingestion job' });
+    }
+  });
+
+  // SSE streaming endpoint for ingestion progress
+  app.get('/api/ingest/:jobId/stream', (req, res) => {
+    const job = getJob(req.params.jobId);
+    if (!job) {
+      return res.status(404).json({ error: 'Job not found' });
+    }
+
+    // Set up SSE headers
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache',
+      'Connection': 'keep-alive',
+      'X-Accel-Buffering': 'no' // Disable nginx buffering
+    });
+
+    // Send initial events
+    for (const event of job.events) {
+      res.write(`event: ${event.type}\n`);
+      res.write(`data: ${JSON.stringify(event.data)}\n\n`);
+    }
+
+    // Track sent events
+    let sentCount = job.events.length;
+
+    // Poll for new events
+    const interval = setInterval(() => {
+      // Check for new events
+      if (job.events.length > sentCount) {
+        for (let i = sentCount; i < job.events.length; i++) {
+          const event = job.events[i];
+          res.write(`event: ${event.type}\n`);
+          res.write(`data: ${JSON.stringify(event.data)}\n\n`);
+        }
+        sentCount = job.events.length;
+      }
+
+      // Check if job is complete
+      if (job.status === 'done' || job.status === 'error') {
+        res.write(`event: status\n`);
+        res.write(`data: ${JSON.stringify({ status: job.status })}\n\n`);
+        res.write(`event: end\n`);
+        res.write(`data: {}\n\n`);
+        clearInterval(interval);
+        res.end();
+      }
+    }, 250);
+
+    // Clean up on client disconnect
+    req.on('close', () => {
+      clearInterval(interval);
+    });
+  });
+
+  // Get ingestion job status
+  app.get('/api/ingest/:jobId', (req, res) => {
+    const job = getJob(req.params.jobId);
+    if (!job) {
+      return res.status(404).json({ error: 'Job not found' });
+    }
+    
+    res.json({
+      id: job.id,
+      status: job.status,
+      result: job.result,
+      error: job.error,
+      eventCount: job.events.length
+    });
   });
 
   // Rebalancing Engine endpoints
