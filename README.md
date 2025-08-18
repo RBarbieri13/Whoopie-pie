@@ -1,4 +1,4 @@
-# TagTeam Knowledge Hub
+# TagTeamv2 - Knowledge Hub
 
 An intelligent, interconnected knowledge base platform that transforms content discovery through advanced AI-driven analysis and personalized learning experiences.
 
