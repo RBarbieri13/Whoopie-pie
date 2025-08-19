@@ -40,8 +40,8 @@ export function UrlIngestionModal({ isOpen, onClose }: UrlIngestionModalProps) {
   // Start ingestion mutation
   const startIngestion = useMutation({
     mutationFn: async (url: string) => {
-      const response = await apiRequest('/api/ingest', 'POST', { url });
-      return response as { jobId: string; status: string };
+      const response = await apiRequest('POST', '/api/ingest', { url });
+      return response.json() as Promise<{ jobId: string; status: string }>;
     },
     onSuccess: (data) => {
       setJobId(data.jobId);
