@@ -9,6 +9,9 @@ import { TableBorderDemo } from "@/components/table-border-demo";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import { TabWithMenu } from "@/components/tab-with-menu";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { UrlIngestionModal } from "@/components/url-ingestion-modal";
+import { Button } from "@/components/ui/button";
+import { Sparkles, Plus } from "lucide-react";
 import type { KnowledgeItem } from "@shared/schema";
 
 export default function DevExpressKnowledgeBase() {
@@ -16,6 +19,7 @@ export default function DevExpressKnowledgeBase() {
   const [selectedPath, setSelectedPath] = useState<string[]>([]);
   const [selectedItemForRelationships, setSelectedItemForRelationships] = useState<KnowledgeItem | null>(null);
   const [panelSizes, setPanelSizes] = useState<number[]>([]);
+  const [isUrlModalOpen, setIsUrlModalOpen] = useState(false);
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -207,8 +211,35 @@ export default function DevExpressKnowledgeBase() {
     updateNotesMutation.mutate({ id, notes });
   };
 
+  const handleUrlIngestionSuccess = () => {
+    // Refresh the knowledge items after successful ingestion
+    queryClient.invalidateQueries({ queryKey: ['/api/knowledge-items'] });
+    setIsUrlModalOpen(false);
+    toast({
+      title: "Success",
+      description: "URL has been successfully processed and added to your knowledge base",
+    });
+  };
+
   return (
     <div className="h-screen flex flex-col">
+      {/* Top Navigation Bar */}
+      <div className="flex items-center justify-between p-4 border-b bg-white">
+        <div className="flex items-center space-x-4">
+          <h1 className="text-2xl font-bold text-gray-900">TagTeam Knowledge Hub</h1>
+          <span className="text-sm text-gray-500">({knowledgeItems.length} items)</span>
+        </div>
+        <div className="flex items-center space-x-2">
+          <Button
+            onClick={() => setIsUrlModalOpen(true)}
+            className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2"
+          >
+            <Sparkles className="w-4 h-4" />
+            <span>Add from URL</span>
+          </Button>
+        </div>
+      </div>
+
       {/* Main content area */}
       <div className="flex-1 flex min-h-0">
         <EnhancedSiteMenu 
@@ -356,6 +387,12 @@ export default function DevExpressKnowledgeBase() {
           relatedItems={knowledgeItems}
         />
       )}
+
+      <UrlIngestionModal
+        isOpen={isUrlModalOpen}
+        onClose={() => setIsUrlModalOpen(false)}
+        onSuccess={handleUrlIngestionSuccess}
+      />
     </div>
   );
 }
