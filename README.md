@@ -5,6 +5,8 @@ An intelligent, interconnected knowledge base platform that transforms content d
 ## Features
 
 ### 🧠 AI-Powered Intelligence
+- **URL Auto-Enrichment**: Paste any URL to automatically extract and populate all 41 metadata fields using AI
+- **Real-time Processing**: Server-Sent Events for live progress tracking during content ingestion
 - **Smart Categorization**: Automatic content analysis with 30+ granular categories
 - **Content Recommendations**: ML-powered suggestions based on user behavior
 - **Smart Tagging**: AI-generated tags for enhanced discoverability
@@ -53,6 +55,7 @@ An intelligent, interconnected knowledge base platform that transforms content d
    Create a `.env` file with:
    ```
    DATABASE_URL=postgresql://username:password@host:port/database
+   OPENAI_API_KEY=your_openai_api_key_here
    OPENAI_API_KEY=your_openai_api_key_here
    ```
 
